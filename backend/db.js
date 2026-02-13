@@ -1,8 +1,9 @@
-const mongoose = require('mongoose')
+const mongoose = require('mongoose');
 
-mongoose.connect()
 
-const userSchema = new Schema({
+mongoose.connect('mongodb+srv://zaidbadgujar:halamadrid@cluster0.utvbocc.mongodb.net/paytm')
+
+const userSchema = new mongoose.Schema({
     username:{
         type:String,
         required:true,
@@ -27,9 +28,22 @@ const userSchema = new Schema({
     }
 });
 
+const accountSchema = new mongoose.Schema({
+    userId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'User',
+        required:true
+    },
+    balance:{
+         type:Number,
+        required:true
+    }
+})
 
+const Account = mongoose.model('Account',accountSchema)
  const User = mongoose.model('User',userSchema);
 
  module.exports = {
-    User
+    User,
+    Account
  }

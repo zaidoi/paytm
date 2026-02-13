@@ -3,7 +3,7 @@ const app = express();
 const JWT_SECRET = require("./config.js");
 const jwt = require("jsonwebtoken");
 
-function authMiddlware(req, res, next) {
+function authMiddleware(req, res, next) {
   const userToken = req.headers.authorization;
 
   if (!userToken || !userToken.startsWith("Bearer ")) {
@@ -24,5 +24,5 @@ function authMiddlware(req, res, next) {
 }
 
 module.exports = {
-    authMiddlware
+    authMiddleware
 }

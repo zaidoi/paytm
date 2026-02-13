@@ -1,11 +1,10 @@
 const express = require("express");
 const router = express.Router();
-const User = require("../db.js");
+const { User, Account } = require("../db.js");
 const jwt = require("jsonwebtoken");
 const JWT_SECRET = require("../config.js");
-const { SignupSchema, SigninSchema,updateBody } = require("../valdation.js");
-const {authMiddleware} = require('../middleware.js')
-
+const { SignupSchema, SigninSchema, updateBody } = require("../validation.js");
+const { authMiddleware } = require("../middleware.js");
 
 router.post("/signup", async (req, res) => {
   const body = req.body;
@@ -16,17 +15,24 @@ router.post("/signup", async (req, res) => {
     });
   }
 
-  const user = User.findOne({
+  const user = await User.findOne({
     username: body.username,
   });
 
-  if (user._id) {
+  if (user) {
     return res.status(411).json({
       message: "User already there",
     });
   }
 
   const dbUser = await User.create(body);
+  const userId = dbUser._id;
+
+  await Account.create({
+    userId,
+    balance: 1 + Math.random() * 1000,
+  });
+
   const token = jwt.sign(
     {
       userId: dbUser._id,
@@ -54,7 +60,7 @@ router.post("/signin", async (req, res) => {
     username: body.username,
     password: body.password,
   });
-  if (!user._id) {
+  if (!user) {
     return res.json({
       message: "Error whie logging in",
     });
@@ -71,45 +77,49 @@ router.post("/signin", async (req, res) => {
   });
 });
 
-router.put("/",authMiddleware, async (req,res)=>{
-  const {success} = updateBody.safeParse(req.body)
-  if(!success){
+router.put("/", authMiddleware, async (req, res) => {
+  const { success } = updateBody.safeParse(req.body);
+  if (!success) {
     res.status(411).json({
-      message:"Error while updating information"
-    })
+      message: "Error while updating information",
+    });
   }
-  await User.updateOne({
-    id:req.userId
-  },req.body)
+  await User.updateOne(
+    {
+      _id: req.userId,
+    },
+    req.body,
+  );
   res.json({
-    message:'Updated successfully'
-  })
+    message: "Updated successfully",
+  });
+});
 
-})
-
-router.get("/bulk",async(req,res)=>{
+router.get("/bulk", async (req, res) => {
   const filter = req.query.filter || "";
 
-  const users = User.find({
-    $or:[{
-        firstName:{
-          "$regex":filter
-        }
-    },{
-      lastName:{
-        "$regex":filter
-      }
-    }]
-  })
+  const users = await User.find({
+    $or: [
+      {
+        firstName: {
+          $regex: filter,
+        },
+      },
+      {
+        lastName: {
+          $regex: filter,
+        },
+      },
+    ],
+  });
 
   res.json({
-    user:users.map(user => ({
-      username:user.username,
-      firstName:user.firstName,
-      lastName:user.lastName,
-      _id:user._id
-    })
-    ) 
-  })
-})
+    user: users.map((user) => ({
+      username: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      _id: user._id,
+    })),
+  });
+});
 module.exports = router;
