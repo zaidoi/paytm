@@ -4,9 +4,10 @@ import { InputBox } from "../components/InputBox";
 import { Button } from "../components/Button";
 import { BottomWarning } from "../components/BottomWarning";
 import { useState } from "react";
+import axios from "axios";
 
 export const Signin = () => {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
   return (
@@ -17,11 +18,11 @@ export const Signin = () => {
           <SubHeading label={"Enter your credentials to access your account"} />
           <InputBox
             placeholder={"zaidbadgujar@gmail.com"}
-            label={"Email"}
+            label={"Username"}
             onChange={(e) => {
-              setEmail(e.target.value);
+              setUsername(e.target.value);
             }}
-            value={email}
+            value={username}
           />
           <InputBox
             placeholder={"123456"}
@@ -32,7 +33,14 @@ export const Signin = () => {
             value={password}
           />
           <div className="pt-4">
-            <Button label={"Signin"} />
+            <Button label={"Signin"} onClick={async ()=>{
+             const response = await axios.post('http://localhost:5173/api/user/signin',{
+                username,
+                password
+              })
+
+              localStorage.setItem("token",response.data.token)
+            }}/>
           </div>
           <BottomWarning
             label={"Don't have an account?"}

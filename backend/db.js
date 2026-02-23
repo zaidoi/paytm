@@ -1,7 +1,8 @@
+
 const mongoose = require('mongoose');
 
 
-mongoose.connect('mongodb+srv://zaidbadgujar:halamadrid@cluster0.utvbocc.mongodb.net/paytm')
+mongoose.connect('mongodb+srv://zaidbadgujar:@cluster0.utvbocc.mongodb.net/paytm')
 
 const userSchema = new mongoose.Schema({
     username:{

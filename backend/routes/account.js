@@ -18,12 +18,13 @@ router.post("/transfer", authMiddleware, async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
   const { amount, to } = req.body;
+  const amountNum = Number(amount)
 
   const account = await Account.findOne({ userId: req.userId }).session(
     session,
   );
 
-  if (!account || account.balance < amount) {
+  if (!account || account.balance < amountNum) {
     await session.abortTransaction();
     return res.status(400).json({
       message: "Insufficient balance",
@@ -38,14 +39,15 @@ router.post("/transfer", authMiddleware, async (req, res) => {
       message: "Invalid account",
     });
   }
+  
 
   await Account.updateOne(
     { userId: req.userId },
-    { $inc: { balance: -amount } },
+    { $inc: { balance: -amountNum } },
   ).session(session);
   await Account.updateOne(
     { userId: to },
-    { $inc: { balance: amount } },
+    { $inc: { balance: amountNum } },
   ).session(session);
 
   await session.commitTransaction();

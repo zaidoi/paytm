@@ -5,12 +5,14 @@ import { Button } from "../components/Button";
 import { Heading } from "../components/Heading";
 import { InputBox } from "../components/InputBox";
 import { SubHeading } from "../components/SubHeading";
+import { useNavigate } from "react-router-dom";
 
 export const Signup = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate()
 
   return (
     <div className="bg-slate-300 h-screen flex justify-center">
@@ -51,14 +53,16 @@ export const Signup = () => {
             value={password}
           />
           <div className="pt-4">
-            <Button label={"Sign up"} onClick={()=>{
+            <Button label={"Sign up"} onClick={async ()=>{
               
-              axios.post("http://localhost:5173/api/user/signup",{
+              const response = await axios.post("http://localhost:3000/api/v1/user/signup",{
                 username,
                 firstName,
                 lastName,
                 password
               })
+              localStorage.setItem('token',response.data.token)
+              navigate('/dashboard')
             }} />
           </div>
           <BottomWarning

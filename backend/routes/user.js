@@ -25,7 +25,12 @@ router.post("/signup", async (req, res) => {
     });
   }
 
-  const dbUser = await User.create(body);
+  const dbUser = await User.create({
+    username:body.username.toLowerCase(),
+    password:body.password,
+    firstName:body.firstName.toLowerCase(),
+    lastName:body.lastName.toLowerCase()
+  });
   const userId = dbUser._id;
 
   await Account.create({

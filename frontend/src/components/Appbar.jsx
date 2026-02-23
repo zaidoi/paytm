@@ -7,7 +7,7 @@ export const Appbar = () => {
             <div className="flex flex-col justify-center h-full mr-4">
             Hello
             </div>
-            <div className="rounded-full h-12 w-12 bg-slate-200 flex justify-center">
+            <div className="rounded-full  m-1 h-12 w-12 bg-slate-200 flex justify-center">
                 <div className="flex flex-col justify-center h-full text">
                     U
                 </div>
